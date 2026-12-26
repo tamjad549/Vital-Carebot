@@ -507,8 +507,6 @@ def set_auth_cookies(response: Response, access_token: str, refresh_token: str) 
         max_age=settings.refresh_token_days * 86400,
         path="/",
     )
-git add backend/app/main.py
-
 def clear_auth_cookies(response: Response) -> None:
     response.delete_cookie(key=ACCESS_COOKIE_NAME, path="/api", samesite="none", secure=settings.is_production)
     response.delete_cookie(key=REFRESH_COOKIE_NAME, path="/api/auth", samesite="none", secure=settings.is_production)
