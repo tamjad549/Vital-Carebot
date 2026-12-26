@@ -1,0 +1,23 @@
+# Verified environment snapshot (Python 3.14.2; see requirements.txt for compatible ranges)
+# Regenerate inside your target Python version with: pip freeze > requirements.lock
+fastapi==0.168.4
+uvicorn==0.57.0
+SQLAlchemy==2.1.10
+alembic==1.20.1
+psycopg==3.3.11
+psycopg-binary==3.3.11
+pydantic==2.14.4
+pydantic-settings==2.16.4
+pwdlib==0.4.2
+argon2-cffi==25.1.0
+python-multipart==0.0.34
+email-validator==2.4.0
+httpx==0.29.0
+langchain-core==1.9.6
+langchain-text-splitters==1.2.0
+langchain-openai==1.8.11
+openai==3.76.1
+sqlite-vec==0.1.9
+pypdf==6.21.4
+python-docx==1.2.0
+pytest==8.4.2

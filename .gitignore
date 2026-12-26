@@ -1,0 +1,21 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.db
+*.sqlite3
+node_modules/
+dist/
+.pytest_cache/
+coverage/
+*.tsbuildinfo
+backend/data/
+frontend/vite.config.js
+frontend/vite.config.d.ts
+.DS_Store
+# Database backups
+backups/
+backend/backups/
+.env.*
+!.env.example
