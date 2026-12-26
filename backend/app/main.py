@@ -484,7 +484,7 @@ def set_auth_cookies(response: Response, access_token: str, refresh_token: str) 
         key=ACCESS_COOKIE_NAME,
         value=access_token,
         httponly=True,
-        samesite="lax",
+        samesite="none",
         secure=settings.is_production,
         max_age=settings.access_token_minutes * 60,
         path="/api",
@@ -493,7 +493,7 @@ def set_auth_cookies(response: Response, access_token: str, refresh_token: str) 
         key=REFRESH_COOKIE_NAME,
         value=refresh_token,
         httponly=True,
-        samesite="lax",
+        samesite="none",
         secure=settings.is_production,
         max_age=settings.refresh_token_days * 86400,
         path="/api/auth",
@@ -502,17 +502,17 @@ def set_auth_cookies(response: Response, access_token: str, refresh_token: str) 
         key=CSRF_COOKIE_NAME,
         value=generate_csrf_token(),
         httponly=False,
-        samesite="lax",
+        samesite="none",
         secure=settings.is_production,
         max_age=settings.refresh_token_days * 86400,
         path="/",
     )
-
+git add backend/app/main.py
 
 def clear_auth_cookies(response: Response) -> None:
-    response.delete_cookie(key=ACCESS_COOKIE_NAME, path="/api", samesite="lax", secure=settings.is_production)
-    response.delete_cookie(key=REFRESH_COOKIE_NAME, path="/api/auth", samesite="lax", secure=settings.is_production)
-    response.delete_cookie(key=CSRF_COOKIE_NAME, path="/", samesite="lax", secure=settings.is_production)
+    response.delete_cookie(key=ACCESS_COOKIE_NAME, path="/api", samesite="none", secure=settings.is_production)
+    response.delete_cookie(key=REFRESH_COOKIE_NAME, path="/api/auth", samesite="none", secure=settings.is_production)
+    response.delete_cookie(key=CSRF_COOKIE_NAME, path="/", samesite="none", secure=settings.is_production)
 
 
 def smtp_configured() -> bool:
