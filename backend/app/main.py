@@ -1,3 +1,4 @@
+import os
 from contextlib import asynccontextmanager
 from datetime import datetime, timedelta, timezone
 from enum import Enum
@@ -243,13 +244,70 @@ class AuditLog(Base):
     target_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
     detail: Mapped[str] = mapped_column(String(255), default="")
 
+def bootstrap_admin_from_environment() -> None:
+    if not settings.is_production:
+        return
 
+    email = os.getenv("BOOTSTRAP_ADMIN_EMAIL", "").strip().lower()
+    name = os.getenv("BOOTSTRAP_ADMIN_NAME", "").strip()
+    password = os.getenv("BOOTSTRAP_ADMIN_PASSWORD", "")
+
+    if not any((email, name, password)):
+        return
+
+    if not email or not name or len(name) < 2 or len(password) < 10:
+        raise RuntimeError("Admin bootstrap settings are incomplete or invalid.")
+
+    with SessionLocal() as db:
+        existing_admin = db.scalar(
+            select(User.id).where(User.role == Role.admin).limit(1)
+        )
+        if existing_admin:
+            logger.info("Admin account already exists; bootstrap skipped.")
+            return
+
+        existing_user = db.scalar(select(User).where(User.email == email))
+        if existing_user:
+            raise RuntimeError(
+                "Bootstrap email already belongs to another account."
+            )
+
+        admin = User(
+            name=name,
+            email=email,
+            password_hash=password_hash.hash(password),
+            role=Role.admin,
+            active=True,
+            email_verified=True,
+        )
+        db.add(admin)
+
+        try:
+            db.commit()
+        except IntegrityError as exc:
+            db.rollback()
+            raise RuntimeError("Admin bootstrap could not be completed.") from exc
+
+        db.refresh(admin)
+        record_audit(
+            db,
+            "admin.bootstrap_created",
+            actor=admin,
+            target_type="user",
+            target_id=admin.id,
+            detail="Initial admin created through deployment configuration",
+            commit=True,
+        )
+
+        logger.info("Initial admin account created successfully.")
 @asynccontextmanager
 async def lifespan(_: FastAPI):
     if settings.auto_create_tables:
         Base.metadata.create_all(engine)
-    yield
 
+    bootstrap_admin_from_environment()
+
+    yields
 
 app = FastAPI(title="Vital CareBot API", version="0.3.0", lifespan=lifespan)
 app.add_middleware(
